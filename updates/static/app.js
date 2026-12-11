@@ -1,4 +1,4 @@
-let INVS=[], STATES={}, PROFILE={};
+let INVS=[], STATES={"01":"Jammu & Kashmir","02":"Himachal Pradesh","03":"Punjab","04":"Chandigarh","05":"Uttarakhand","06":"Haryana","07":"Delhi","08":"Rajasthan","09":"Uttar Pradesh","10":"Bihar","11":"Sikkim","12":"Arunachal Pradesh","13":"Nagaland","14":"Manipur","15":"Mizoram","16":"Tripura","17":"Meghalaya","18":"Assam","19":"West Bengal","20":"Jharkhand","21":"Odisha","22":"Chhattisgarh","23":"Madhya Pradesh","24":"Gujarat","25":"Daman & Diu","26":"Dadra & Nagar Haveli","27":"Maharashtra","28":"Andhra Pradesh","29":"Karnataka","30":"Goa","33":"Tamil Nadu","34":"Puducherry","36":"Telangana","37":"Andhra Pradesh","38":"Ladakh"}, PROFILE={};
 const $=id=>document.getElementById(id);
 const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
 async function jget(u){return (await fetch(u)).json()}
@@ -32,7 +32,8 @@ function tableOf(v,seller){
   if(v.buyer_gstin) return "B2B"; if(inter&&val>100000) return "B2CL"; return "B2CS";
 }
 async function load(){
-  const st=await jget("/api/state"); STATES=st.states; PROFILE=st.profile;
+  fillStates("p_state","27");
+  try{ const st=await jget("/api/state"); if(st.states) STATES=st.states; PROFILE=st.profile||{}; }catch(e){ PROFILE={}; }
   fillStates("p_state", PROFILE.state_code||"27");
   $("p_gstin").value=PROFILE.gstin||"";$("p_name").value=PROFILE.name||"";$("p_state").value=PROFILE.state_code||"27";$("p_fy").value=PROFILE.fy||"2025-26";$("p_period").value=PROFILE.period||"122025";
   $("profile_hint").textContent=PROFILE.gstin?`GSTIN: ${PROFILE.gstin}`:"Pehle apna GSTIN aur state daal kar Save karein.";
