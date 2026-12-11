@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GSTR-1 Filing Software</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div><h1>🧾 GSTR-1 Filing Software</h1><p>Offline • Data aapke PC par hi save hota hai • GST Portal JSON download karein</p></div>
+<div class="head-btns"><button onclick="genJSON()" class="primary">⬇ GSTR-1 JSON Download</button><button onclick="validateNow()">✓ Validate</button></div></header>
+
+<section class="card"><h2>1. Business / Profile</h2>
+<div class="grid">
+<label>Apna GSTIN<input id="p_gstin" placeholder="27ABCDE1234F1Z5"></label>
+<label>Legal / Trade Name<input id="p_name" placeholder="M/s Sharma Traders"></label>
+<label>Apna State (Seller State)<select id="p_state"></select></label>
+<label>Financial Year<input id="p_fy" placeholder="2025-26"></label>
+<label>Return Period (MMYYYY)<input id="p_period" placeholder="122025"></label>
+<button class="primary" onclick="saveProfile()">💾 Save Profile</button></div>
+<p class="hint" id="profile_hint"></p></section>
+
+<section class="card"><h2>GSTR-1 Tables (GST Portal ki tarah — har table ka alag box)</h2>
+<div class="tiles" id="tiles"></div>
+<p class="hint">Kisi box par click karein → usi table ka form khulega. Box par us table ki entries, taxable value aur tax dikhega.</p></section>
+
+<section class="cards" id="summary_cards"></section>
+
+<section class="card" id="entry_section"><h2 id="form_title">2. Naya Invoice / Credit-Debit Note jodein</h2><p id="form_hint" class="hint"></p>
+<div class="grid">
+<label>Type<select id="f_kind"><option value="INV">Sales Invoice</option><option value="CN">Credit Note</option><option value="DN">Debit Note</option></label>
+<label>Invoice / Note No*<input id="f_inum" placeholder="INV/2025-26/101"></label>
+<label>Date*<input id="f_idate" type="date"></label>
+<label>Buyer GSTIN (khali = unregistered → B2CS/B2CL)<input id="f_gstin" placeholder="29ABCDE1234F1Z5"></label>
+<label>Buyer Name<input id="f_buyer" placeholder="Party ka naam"></label>
+<label>Place of Supply (POS)<select id="f_pos"></select></label>
+<label>Invoice Type<select id="f_invtyp"><option>R</option><option>EXP</option><option>SEZWP</option><option>SEZWOP</option><option>DE</option></label>
+<label>Reverse Charge<select id="f_rchrg"><option>N</option><option>Y</option></label>
+<label>HSN Code<input id="f_hsn" placeholder="9983 / 8471"></label>
+<label>Qty<input id="f_qty" type="number" value="1" step="any"></label>
+<label>Description<input id="f_other" placeholder="Goods/Service"></label>
+<label>Taxable Value (₹)*<input id="f_txval" type="number" step="0.01" oninput="calcTax()"></label>
+<label>GST Rate %<select id="f_rate" onchange="calcTax()"><option>0</option><option>5</option><option>12</option><option selected>18</option><option>28</option></select></label>
+<label>Cess (₹)<input id="f_csamt" type="number" value="0" step="0.01" oninput="calcTax()"></label>
+<label>Nil-rated value (₹)<input id="f_nilamt" type="number" value="0" step="0.01"></label>
+<label>Exempt value (₹)<input id="f_exptamt" type="number" value="0" step="0.01"></label>
+</div>
+<div id="tax_preview" class="tax-preview"></div>
+<div class="row"><button class="primary" onclick="saveInvoice()">➕ Invoice Save Karein</button>
+<button onclick="resetForm()">Clear</button><input type="hidden" id="f_id"></div>
+<p class="hint">Rule: GSTIN hai → <b>B2B</b> • Bina GSTIN + dusre state + ₹1 lakh se zyada → <b>B2CL</b> • Baki unregistered → <b>B2CS</b> • Export → <b>EXP</b> • Credit/Debit Note → <b>CDNR/CDNUR</b></p>
+</section>
+
+<section class="card"><h2>3. Saare Invoices / Notes</h2>
+<div class="row"><input id="search" placeholder="🔍 Invoice no / party / GSTIN search karein..." oninput="renderInvoices()">
+<input type="file" id="csvfile" accept=".csv" onchange="importCSV(this)"><span class="hint">CSV Import (Excel se save-as CSV)</span>
+<a href="/api/export.csv"><button>⬇ CSV Export</button></a>
+<button onclick="downloadSample()">Sample CSV</button></div>
+<div style="overflow:auto"><table><thead><tr><th>#</th><th>Table</th><th>Type</th><th>No</th><th>Date</th><th>Buyer</th><th>GSTIN</th><th>POS</th><th>HSN</th><th>Taxable</th><th>IGST</th><th>CGST</th><th>SGST</th><th>Cess</th><th>Total</th><th></th></tr></thead><tbody id="inv_body"></tbody></table></div></section>
+
+<section class="card" id="adv_section"><h2>Table 11A/11B. Advance Tax (AT / TXPD) — optional</h2>
+<div class="grid">
+<label>Type<select id="a_typ"><option value="REC">Advance Received (AT)</option><option value="ADJ">Advance Adjusted (TXPD)</option></label>
+<label>POS<select id="a_pos"></select></label>
+<label>Rate %<select id="a_rate"><option>18</option><option>5</option><option>12</option><option>28</option><option>0</option></select></label>
+<label>Amount (₹)<input id="a_amount" type="number" step="0.01"></label>
+<button class="primary" onclick="saveAdvance()">➕ Add</button></div>
+<div id="adv_list"></div></section>
+
+<section class="card" id="hsn_section"><h2>Table 12 — HSN Summary (auto)</h2><div style="overflow:auto"><table><thead><tr><th>HSN</th><th>Description</th><th>Rate %</th><th>Qty</th><th>Taxable</th><th>IGST</th><th>CGST</th><th>SGST</th><th>Cess</th></tr></thead><tbody id="hsn_body"></tbody></table></div></section>
+
+<section class="card"><h2>5. Filing Checklist &amp; JSON Preview</h2>
+<div id="errors" class="errors"></div>
+<div class="row"><button onclick="validateNow()">✓ Validate Karein</button>
+<button onclick="previewJSON()">JSON Preview Dekhein</button>
+<button class="primary" onclick="genJSON()">⬇ GSTR1_122025.json Download</button></div>
+<ol class="steps"><li>Upar saare invoices daalein → Validate karein (0 error hona chahiye)</li>
+<li>JSON download karein</li><li>gst.gov.in → Login → Services → Returns → Returns Dashboard → GSTR-1 → Offline Tool / Upload JSON se upload karein</li>
+<li>Portal par summary Tally/check karke <b>Submit</b> karein, phir EVC/ DSC se <b>File</b> karein</li></ol>
+<pre id="json_preview" style="display:none;max-height:420px;overflow:auto;background:#0f172a;color:#a5f3fc;padding:14px;border-radius:10px;font-size:12px"></pre>
+<p class="hint">⚠️ Yeh official GST tool ka substitute nahi hai — portal par upload final filing hai. Last date har month ki 11 tareekh (QRMP walon ke liye 13 tareekh quarter) hoti hai; portal par date confirm karein.</p>
+</section>
+<footer>Made with Lemon Code • Offline software • Data file: gstr1.db • Koi data internet par nahi jata</footer>
+<script src="app.js"></script></body></html>
