@@ -1,10 +1,10 @@
 {
- "version": "1.2.0",
+ "version": "1.3.0",
  "date": "2026-12-11",
- "notes": "Seller State dropdown fix + PROF bug fix + no-cache",
+ "notes": "Update button header me sahi jagah lagaya + seller dropdown fix",
  "files": {
   "server.py": "cdb1ccb17e61",
-  "static/index.html": "64b2e921a3ab",
+  "static/index.html": "d4dcd7bbbd4d",
   "static/app.js": "e2e33543a787",
   "static/style.css": "0254ce6403bf"
  }
