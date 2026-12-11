@@ -1,11 +1,11 @@
 {
- "version": "1.1.0",
+ "version": "1.2.0",
  "date": "2026-12-11",
- "notes": "Portal-style table boxes + Update button",
+ "notes": "Seller State dropdown fix + PROF bug fix + no-cache",
  "files": {
-  "server.py": "8c7658c69c6d",
+  "server.py": "cdb1ccb17e61",
   "static/index.html": "64b2e921a3ab",
-  "static/app.js": "583083a73b47",
+  "static/app.js": "e2e33543a787",
   "static/style.css": "0254ce6403bf"
  }
 }

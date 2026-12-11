@@ -33,6 +33,7 @@ function tableOf(v,seller){
 }
 async function load(){
   const st=await jget("/api/state"); STATES=st.states; PROFILE=st.profile;
+  fillStates("p_state", PROFILE.state_code||"27");
   $("p_gstin").value=PROFILE.gstin||"";$("p_name").value=PROFILE.name||"";$("p_state").value=PROFILE.state_code||"27";$("p_fy").value=PROFILE.fy||"2025-26";$("p_period").value=PROFILE.period||"122025";
   $("profile_hint").textContent=PROFILE.gstin?`GSTIN: ${PROFILE.gstin}`:"Pehle apna GSTIN aur state daal kar Save karein.";
   await refresh();
@@ -41,7 +42,7 @@ function fillStates(sel,def){$(sel).innerHTML=Object.entries(STATES).map(([c,n])
 async function refresh(){
   INVS=await jget("/api/invoices");
   fillStates("f_pos",sellerState()); fillStates("a_pos",sellerState());
-  if(!$("p_state").options.length) fillStates("p_state",sellerState());
+  if(!$("p_state").options.length) fillStates("p_state",sellerState()); else $("p_state").value=PROFILE.state_code||$("p_state").value||"27";
   renderInvoices(); renderSummary(); calcTax();
   const adv=await jget("/api/advances"); ADV=adv.advances||[];
   $("adv_list").innerHTML=adv.length?adv.map(a=>`<div class="row"><span class="badge">${a.typ}</span> POS ${a.pos} • ${a.rate}% • ${inr(a.amount)} <button class="del" onclick="del(${a.id},'advances')">Delete</button></div>`).join(""):'<p class="hint">Koi advance entry nahi hai.</p>';
@@ -55,7 +56,7 @@ async function renderSummary(){
   ].map(([l,v])=>`<div class="kpi"><span>${l}</span><b>${v}</b></div>`).join("");
 }
 function renderTiles(){
-  const seller=(PROF.state_code||"").toString().padStart(2,"0");
+  const seller=(PROFILE.state_code||$("p_state").value||"27").toString().padStart(2,"0");
   const g={}; INVS.forEach(v=>{const t=tableOf(v,seller);g[t]=g[t]||{n:0,tx:0,tax:0};g[t].n++;g[t].tx+=+v.txval||0;g[t].tax+=(+v.iamt||0)+(+v.camt||0)+(+v.samt||0);});
   $("tiles").innerHTML=TILES.map(([k,num,name,desc])=>{
     let n=0,tx=0,tax=0,extra="";

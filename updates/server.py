@@ -222,6 +222,9 @@ def import_csv(text):
     con.commit(); con.close(); return n
 
 class H(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        if self.path.endswith((".js",".html",".css")): self.send_header("Cache-Control","no-store")
+        super().end_headers()
     def __init__(self, *a, **kw): super().__init__(*a, directory=os.path.join(BASE,"static"), **kw)
     def log_message(self, *a): pass
     def sendj(self, obj, code=200):
