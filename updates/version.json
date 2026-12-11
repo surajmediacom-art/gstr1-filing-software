@@ -1,7 +1,7 @@
 {
- "version": "1.3.0",
+ "version": "1.4.0",
  "date": "2026-12-11",
- "notes": "Update button header me sahi jagah lagaya + seller dropdown fix",
+ "notes": "Seller State dropdown me states andar hi daal diye (server fail ho tab bhi khulega)",
  "files": {
   "server.py": "cdb1ccb17e61",
   "static/index.html": "d4dcd7bbbd4d",
